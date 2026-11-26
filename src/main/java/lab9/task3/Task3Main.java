@@ -17,20 +17,17 @@ public class Task3Main {
         ShoeWarehouse warehouse =
                 new ShoeWarehouse(5, consumerCount);
 
-        // Запускаем потребителей
         List<Future<?>> consumerTasks =
                 warehouse.startConsumers(
                         consumerCount,
                         ordersPerConsumer
                 );
 
-        // Пул для отправки заказов
         ExecutorService producerExecutor =
                 Executors.newFixedThreadPool(4);
 
         List<Future<?>> producerTasks = new ArrayList<>();
 
-        // Создаём и отправляем заказы
         for (int i = 1; i <= orderCount; i++) {
 
             String shoeType = ShoeWarehouse.SHOE_TYPES.get(
@@ -51,20 +48,16 @@ public class Task3Main {
             producerTasks.add(task);
         }
 
-        // Завершаем отправку заказов
         producerExecutor.shutdown();
 
-        // Ждём отправки всех заказов
         for (Future<?> task : producerTasks) {
             task.get();
         }
 
-        // Ждём обработки всех заказов
         for (Future<?> task : consumerTasks) {
             task.get();
         }
 
-        // Завершаем пул обработки
         warehouse.shutdown();
 
         System.out.println("Все заказы обработаны!");
